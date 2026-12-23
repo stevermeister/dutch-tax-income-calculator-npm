@@ -76,6 +76,31 @@ console.log(paycheck);
 - `year`: tax year to calculate for (see `constants.years` for supported years)
 - `ruling`: `{ checked: boolean, choice?: 'normal' | 'young' | 'research' }` — the 30% ruling (30%-regeling)
 
+#### Expat ruling in 2027
+
+When using the ruling in 2027, pass `checked: true`, a `choice` and an explicit
+`cohort` rather than guessing from the application date:
+
+| Cohort | Eligible continuous use | Maximum on eligible gross | Wage norm |
+| --- | --- | --- | --- |
+| `pre2024` | Ruling used in the final 2023 payroll period | 30% | Indexed former norm |
+| `2024` | Ruling first used in 2024 | 27% | Indexed former norm |
+| `2025Plus` | Ruling first used in 2025 or later | 27% | Indexed new norm |
+
+The calculation assumes full-year, continuing eligibility and limits the
+reimbursement to keep qualifying taxable pay strictly above the applicable
+norm. It does not decide eligibility or prorate partial-year entitlements.
+`netToGross` takes the same ruling object. Existing years keep their prior
+behavior. The AOW switch continues to use the standard bracket for people
+born in 1946 or later; the earlier birth cohort's distinct bracket is not
+modeled.
+
+Sources: [2027 payroll annex (tables 1, 2 and 12)](https://download.belastingdienst.nl/belastingdienst/docs/bijlage-nieuwsbrief-loonheffingen-2027-lh2091b71fd.pdf),
+[transitional decree, Article XIV](https://zoek.officielebekendmakingen.nl/stb-2026-437.html),
+and [indexed 2027 amounts, Article IX B](https://zoek.officielebekendmakingen.nl/stcrt-2026-43889.html).
+The official monthly table is a regression reference; the core estimates
+annual tax and does not reproduce every monthly table rounding rule.
+
 ### Net to gross (`netToGross`)
 
 Given a target net income, finds the gross salary that produces it:

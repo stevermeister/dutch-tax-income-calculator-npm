@@ -46,14 +46,41 @@ class SalaryPaycheck {
     this.taxFreeYear = 0;
 
     if (ruling.checked) {
+      const transition = constants.rulingTransition[year];
+      let rate = 0.3;
       let rulingIncome = SalaryPaycheck.getRulingIncome(year, ruling.choice);
-      let rulingMaxSalary = constants.rulingMaxSalary[year];
-      // 30% ruling applies to full gross (including holiday allowance)
-      let salaryEligibleForRuling = Math.min(grossYear, rulingMaxSalary);
-      let salaryAboveCap = Math.max(0, grossYear - rulingMaxSalary);
-      // Calculate the 30% on eligible salary only
-      let effectiveSalary = salaryEligibleForRuling * 0.7 + salaryAboveCap;
-      effectiveSalary = Math.max(effectiveSalary, rulingIncome);
+      if (transition) {
+        const { cohort, choice } = ruling;
+        if (!['pre2024', '2024', '2025Plus'].includes(cohort)) {
+          throw new RangeError(
+            '2027 expat ruling requires cohort: pre2024, 2024, or 2025Plus'
+          );
+        }
+        if (!['normal', 'young', 'research'].includes(choice)) {
+          throw new RangeError(
+            '2027 expat ruling requires choice: normal, young, or research'
+          );
+        }
+        if (cohort !== '2025Plus') {
+          rulingIncome = transition.oldThreshold[choice];
+        }
+        rate =
+          cohort === 'pre2024'
+            ? transition.pre2024Rate
+            : transition.standardRate;
+        // A wage norm must be exceeded, not merely reached. Research is exempt.
+        if (rulingIncome > 0)
+          rulingIncome = roundNumber(rulingIncome + 0.01, 2);
+      }
+
+      const rulingMaxSalary = constants.rulingMaxSalary[year];
+      // The percentage applies only to capped gross, including holiday pay.
+      const salaryEligibleForRuling = Math.min(grossYear, rulingMaxSalary);
+      const salaryAboveCap = Math.max(0, grossYear - rulingMaxSalary);
+      const effectiveSalary = Math.max(
+        salaryEligibleForRuling * (1 - rate) + salaryAboveCap,
+        rulingIncome
+      );
       let reimbursement = grossYear - effectiveSalary;
       if (reimbursement > 0) {
         this.taxFreeYear = reimbursement;
