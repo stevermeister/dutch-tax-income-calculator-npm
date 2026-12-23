@@ -9,6 +9,8 @@ export interface SalaryInput {
 export interface RulingInput {
   checked: boolean;
   choice?: 'normal' | 'young' | 'research';
+  /** Required with an active ruling for 2027; use the applicable transition cohort. */
+  cohort?: 'pre2024' | '2024' | '2025Plus';
 }
 
 export class SalaryPaycheck {
@@ -168,6 +170,16 @@ export interface Constants {
   workingDays: number;
   rulingThreshold: Record<string, RulingThreshold>;
   rulingMaxSalary: Record<string, number>;
+  rulingTransition: Partial<
+    Record<
+      string,
+      {
+        standardRate: number;
+        pre2024Rate: number;
+        oldThreshold: RulingThreshold;
+      }
+    >
+  >;
   lowWageThreshold: Record<string, number>;
   payrollTax: Record<string, Array<Record<string, number>>>;
   socialPercent: Record<string, Array<Record<string, number>>>;
